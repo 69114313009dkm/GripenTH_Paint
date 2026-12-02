@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f3f5f8; --panel:#fff; --ink:#15202e; --muted:#5d6b7c; --line:#dfe4eb;
+    --navy:#13294b; --navy2:#1f3a5f; --accent:#2f6fd6;
+    --ok:#1d8a52; --ok-bg:#e2f4ea; --warn:#b86a00; --warn-bg:#fdf0d8; --bad:#c23a32; --bad-bg:#fbe6e4;
+    --unk:#6b6f80; --unk-bg:#eceef3; --r:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans Thai",system-ui,sans-serif}
+  button,input,select,textarea{font:inherit;color:inherit}
+  .mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:13px;letter-spacing:-.01em}
+  .hidden{display:none!important}
+  .muted{color:var(--muted)}
+
+  /* login */
+  #login{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(160deg,var(--navy) 0%,#0b1a31 100%)}
+  .login-card{width:100%;max-width:360px;background:var(--panel);border-radius:14px;padding:28px 26px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .login-card h1{margin:0 0 2px;font-size:20px}
+  .login-card p{margin:0 0 20px;color:var(--muted);font-size:14px}
+  label{display:block;font-size:13px;font-weight:600;margin:12px 0 4px;color:var(--muted)}
+  input[type=text],input[type=password],input[type=number],input[type=search],select,textarea{
+    width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:none}
+  input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(47,111,214,.15)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;font-weight:600;white-space:nowrap}
+  .btn:hover{background:#f6f8fb}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.danger{color:var(--bad);border-color:#efc3bf}
+  .btn.ghost{border-color:transparent;background:transparent}
+  .btn:disabled{opacity:.55;cursor:default}
+  .err{color:var(--bad);font-size:14px;min-height:20px;margin-top:10px}
+
+  /* header */
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:20}
+  .hbar{display:flex;align-items:center;gap:12px;padding:10px 18px;max-width:1280px;margin:0 auto}
+  .brand{font-weight:700;font-size:17px;letter-spacing:.01em}
+  .brand small{display:block;font-weight:400;font-size:12px;opacity:.7}
+  .hbar .sp{flex:1}
+  .sync{font-size:12px;opacity:.75;text-align:right}
+  .hbtn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;padding:6px 11px;border-radius:7px;cursor:pointer;font-size:13px}
+  .hbtn:hover{background:rgba(255,255,255,.18)}
+  nav{background:var(--navy2);overflow-x:auto}
+  nav .in{display:flex;gap:2px;padding:0 12px;max-width:1280px;margin:0 auto}
+  nav button{background:none;border:0;color:rgba(255,255,255,.72);padding:11px 13px;cursor:pointer;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+  nav button:hover{color:#fff}
+  nav button.on{color:#fff;border-bottom-color:#7fb0ff}
+  nav .dot{display:inline-block;min-width:18px;padding:0 5px;margin-left:5px;border-radius:9px;font-size:11px;line-height:18px;text-align:center;background:var(--warn);color:#fff}
+  nav .dot.ok{background:var(--ok)}
+
+  main{max-width:1280px;margin:0 auto;padding:20px 18px 60px}
+  h2{font-size:22px;margin:0}
+  h3{font-size:16px;margin:28px 0 10px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r)}
+
+  /* overview */
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0 6px}
+  .kpi{padding:14px 16px}
+  .kpi .v{font-size:26px;font-weight:700;line-height:1.1}
+  .kpi .l{font-size:13px;color:var(--muted)}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+  .card{padding:14px 16px;cursor:pointer;transition:border-color .15s, box-shadow .15s}
+  .card:hover{border-color:#b9c6d8;box-shadow:0 4px 14px rgba(19,41,75,.07)}
+  .card .t{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .card .tail{font-size:22px;font-weight:700}
+  .card .sub{font-size:13px;color:var(--muted);margin-top:8px}
+  .bar{height:8px;background:#e8ecf2;border-radius:5px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;background:var(--ok);border-radius:5px}
+  .chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;background:var(--unk-bg);color:var(--unk);white-space:nowrap}
+  .chip.ok{background:var(--ok-bg);color:var(--ok)}
+  .chip.warn{background:var(--warn-bg);color:var(--warn)}
+  .chip.bad{background:var(--bad-bg);color:var(--bad)}
+  .chip.st{background:#e6eefb;color:#234a8a}
+
+  /* group view */
+  .ghead{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;justify-content:space-between}
+  .ghead .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .acbox{display:grid;grid-template-columns:200px 1fr;gap:10px;padding:12px;margin-top:14px}
+  .acbox textarea{min-height:40px;resize:vertical}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 10px}
+  .toolbar input[type=search]{max-width:300px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:none;padding:8px 12px;cursor:pointer;font-weight:600;color:var(--muted)}
+  .seg button.on{background:var(--navy2);color:#fff}
+  .toolbar .sp{flex:1}
+
+  table{width:100%;border-collapse:collapse}
+  .tbl{overflow:hidden}
+  .tbl th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:10px 10px;border-bottom:1px solid var(--line);background:#fafbfd;font-weight:600}
+  .tbl td{padding:9px 10px;border-bottom:1px solid #edf0f4;vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl tr.done td{background:#f7fcf9}
+  .tbl .num{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
+  .tbl .wait{color:var(--warn)}
+  .tbl .desc{font-weight:600}
+  .tbl .note{font-size:12.5px;color:#7a5a12;background:#fff7e3;border-radius:5px;padding:1px 6px;display:inline-block;margin-top:3px}
+  .stepper{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .stepper button{width:34px;height:34px;border:0;background:#f4f6f9;cursor:pointer;font-size:18px;font-weight:700;color:var(--navy2)}
+  .stepper button:hover{background:#e7ecf3}
+  .stepper input{width:48px;border:0;text-align:center;padding:0;height:34px;border-radius:0;font-weight:700;-moz-appearance:textfield}
+  .stepper input::-webkit-inner-spin-button{-webkit-appearance:none}
+  .stepper input:focus{box-shadow:none}
+  .acts{display:flex;gap:6px;justify-content:flex-end}
+  .saving{opacity:.6}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+
+  /* modal + toast */
+  .modal-bg{position:fixed;inset:0;background:rgba(10,20,35,.45);display:grid;place-items:center;z-index:50;padding:16px}
+  .modal{background:#fff;border-radius:12px;width:100%;max-width:480px;max-height:92vh;overflow:auto;padding:20px 22px}
+  .modal h3{margin:0 0 6px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mfoot{display:flex;gap:8px;margin-top:18px}
+  .mfoot .sp{flex:1}
+  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1c2633;color:#fff;padding:10px 16px;border-radius:9px;font-size:14px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:92vw}
+  #toast.bad{background:var(--bad)}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* mobile: rows become cards */
+  @media (max-width:760px){
+    main{padding:14px 10px 60px}
+    .hbar{padding:9px 12px;gap:8px}
+    .brand{font-size:15px;white-space:nowrap}
+    .brand small{display:none}
+    .hbtn{padding:6px 9px;white-space:nowrap}
+    .sync{display:none}
+    .acbox{grid-template-columns:1fr}
+    .toolbar input[type=search]{max-width:none;flex:1 1 100%}
+    .tbl thead{display:none}
+    .tbl tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:11px 12px;border-bottom:1px solid #edf0f4}
+    .tbl td{padding:0;border:0;background:none!important}
+    .tbl tr.done{background:#f7fcf9}
+    .tbl td.c-st{grid-column:2;grid-row:1;text-align:right}
+    .tbl td.c-pn{grid-column:1;grid-row:1}
+    .tbl td.c-desc{grid-column:1/3}
+    .tbl td.c-loc{grid-column:1/3;font-size:13px;color:var(--muted)}
+    .tbl td.c-req,.tbl td.c-wait{display:none}
+    .tbl td.c-have{grid-column:1;display:flex;align-items:center;gap:8px;margin-top:6px}
+    .tbl td.c-have::after{content:attr(data-label);font-size:13px;color:var(--muted);font-weight:600}
+    .tbl td.c-act{grid-column:2;margin-top:6px;align-self:center}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= LOGIN ================= -->
+<section id="login" class="hidden">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <h1>Gripen TH · Paint Tracker</h1>
+    <p>ระบบเช็ควัสดุและ Decal สำหรับงานทำสีอากาศยาน</p>
+    <label for="lu">ชื่อผู้ใช้</label>
+    <input type="text" id="lu" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <label for="lp">รหัสผ่าน</label>
+    <input type="password" id="lp" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" required>
+    <button class="btn primary" style="width:100%;margin-top:18px" id="lbtn">เข้าสู่ระบบ</button>
+    <div class="err" id="lerr"></div>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<section id="app" class="hidden">
+  <header>
+    <div class="hbar">
+      <div class="brand">Gripen TH · Paint Tracker<small>งานทำสีอากาศยาน · Decal / Stencil / Consumables</small></div>
+      <div class="sp"></div>
+      <div class="sync" id="sync"></div>
+      <button class="hbtn" id="refreshBtn" title="ดึงข้อมูลล่าสุด">⟳ รีเฟรช</button>
+      <button class="hbtn" id="logoutBtn">ออกจากระบบ</button>
+    </div>
+    <nav><div class="in" id="nav"></div></nav>
+  </header>
+  <main id="main"></main>
+</section>
+
+<div id="modalRoot"></div>
+<div id="toast" class="hidden"></div>
+
+<script>
+const CONS = 'CONSUMABLE';
+// เบราว์เซอร์ที่บล็อก third-party storage จะ error ตอนเรียก sessionStorage → ใช้หน่วยความจำแทน
+const store = (() => {
+  try { const k = '__pt'; sessionStorage.setItem(k, '1'); sessionStorage.removeItem(k); return sessionStorage; }
+  catch (e) { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: k => { delete m[k]; } }; }
+})();
+const S = { token: store.getItem('pt_token'), data: null, view: 'overview',
+            filter: 'all', q: '', pending: {}, timers: {}, log: null };
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const waitOf = i => i.req == null ? null : Math.max(i.req - i.have, 0);
+function statusOf(i){
+  if (i.req == null) return {k:'unk', t:'ไม่ระบุจำนวน'};
+  if (i.have >= i.req) return {k:'ok', t:'ครบ'};
+  if (i.have > 0) return {k:'warn', t:'ได้บางส่วน'};
+  return {k:'bad', t:'ยังไม่มา'};
+}
+const groupName = g => g === CONS ? 'วัสดุสิ้นเปลือง' : g;
+function toast(msg, bad){
+  const t = $('#toast'); t.textContent = msg; t.className = bad ? 'bad' : '';
+  clearTimeout(toast._t); toast._t = setTimeout(() => t.className = 'hidden', bad ? 5000 : 2200);
+}
+const NOT_GAS_MSG = 'เปิดไฟล์นี้จากเครื่องโดยตรงไม่ได้ — ต้องเปิดผ่านลิงก์ Web app ที่ได้จาก Apps Script (Deploy → Manage deployments → Web app URL ที่ลงท้ายด้วย /exec)';
+const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
+function call(fn, ...args){
+  return new Promise((res, rej) => {
+    if (!IS_GAS) { rej(new Error(NOT_GAS_MSG)); return; }
+    google.script.run
+      .withSuccessHandler(res)
+      .withFailureHandler(e => {
+        const m = (e && e.message) || String(e);
+        if (m.indexOf('AUTH_REQUIRED') >= 0){ forceLogout('หมดเวลาการใช้งาน กรุณาเข้าสู่ระบบอีกครั้ง'); }
+        rej(new Error(m));
+      })[fn](...args);
+  });
+}
+const api = (fn, ...args) => call(fn, S.token, ...args);
+
+/* ---------- auth ---------- */
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const b = $('#lbtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span> กำลังตรวจสอบ';
+  $('#lerr').textContent = '';
+  try {
+    const r = await call('login', $('#lu').value, $('#lp').value);
+    S.token = r.token; store.setItem('pt_token', r.token);
+    $('#lp').value = '';
+    await boot();
+  } catch (err) { $('#lerr').textContent = err.message; }
+  b.disabled = false; b.textContent = 'เข้าสู่ระบบ';
+});
+function forceLogout(msg){
+  S.token = null; store.removeItem('pt_token'); S.data = null;
+  $('#app').classList.add('hidden'); $('#login').classList.remove('hidden');
+  $('#lerr').textContent = msg || '';
+  closeModal();
+}
+$('#logoutBtn').onclick = () => { call('logout', S.token).catch(()=>{}); forceLogout(); };
+$('#refreshBtn').onclick = () => load(true).catch(e => { if (S.token) toast('โหลดข้อมูลไม่สำเร็จ: ' + e.message, true); });
+
+async function boot(){
+  if (!IS_GAS){ forceLogout(NOT_GAS_MSG); $('#lbtn').disabled = true; return; }
+  if (!S.token){ forceLogout(); return; }
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#main').innerHTML = '<div class="empty">กำลังโหลดข้อมูล…</div>';
+  try { await load(); } catch (e) { if (S.token) $('#main').innerHTML = '<div class="empty">โหลดข้อมูลไม่สำเร็จ: ' + esc(e.message) + '</div>'; }
+}
+
+async function load(manual){
+  const btn = $('#refreshBtn'); if (manual) btn.innerHTML = '<span class="spin"></span>';
+  try {
+    const d = await api('getData');
+    // เก็บค่าที่กำลังรอบันทึกไว้ ไม่ให้ข้อมูลจาก server ทับ
+    d.items.forEach(i => { if (S.pending[i.id] != null) i.have = S.pending[i.id]; });
+    S.data = d;
+    $('#sync').textContent = 'อัปเดตล่าสุด ' + d.serverTime;
+    if (S.view !== 'overview' && S.view !== 'log' && !groups().includes(S.view)) S.view = 'overview';
+    render();
+    if (manual) toast('ข้อมูลล่าสุดแล้ว');
+  } finally { if (manual) btn.textContent = '⟳ รีเฟรช'; }
+}
+
+// ดึงข้อมูลใหม่ทุก 60 วิ (เผื่อมีคนอื่นอัปเดต)
+setInterval(() => {
+  if (!S.data || document.hidden || Object.keys(S.pending).length || $('#modalRoot').innerHTML) return;
+  const a = document.activeElement; if (a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  load().catch(()=>{});
+}, 60000);
+
+/* ---------- data helpers ---------- */
+const groups = () => [...S.data.aircraft.map(a => a.tail), CONS];
+const itemsOf = g => S.data.items.filter(i => i.group === g);
+function stats(list){
+  const s = {n:list.length, done:0, waitLines:0, waitQty:0, unk:0, req:0, have:0};
+  list.forEach(i => {
+    const w = waitOf(i);
+    if (w == null) s.unk++; else if (w === 0) s.done++; else { s.waitLines++; s.waitQty += w; }
+    if (i.req != null){ s.req += i.req; s.have += Math.min(i.have, i.req); }
+  });
+  s.pct = s.n ? Math.round(s.done / s.n * 100) : 0;
+  return s;
+}
+
+/* ---------- render ---------- */
+function render(){
+  renderNav();
+  if (S.view === 'overview') renderOverview();
+  else if (S.view === 'log') renderLog();
+  else renderGroup(S.view);
+}
+function renderNav(){
+  const tabs = [['overview','ภาพรวม']].concat(groups().map(g => [g, groupName(g)])).concat([['log','ประวัติ']]);
+  $('#nav').innerHTML = tabs.map(([k, t]) => {
+    let dot = '';
+    if (k !== 'overview' && k !== 'log'){
+      const s = stats(itemsOf(k));
+      dot = s.waitLines ? `<span class="dot">${s.waitLines}</span>` : `<span class="dot ok">✓</span>`;
+    }
+    return `<button data-v="${esc(k)}" class="${S.view === k ? 'on' : ''}">${esc(t)}${dot}</button>`;
+  }).join('') + `<button data-add-ac title="เพิ่มอากาศยาน">＋ อากาศยาน</button>`;
+  $('#nav').querySelectorAll('button[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+  $('#nav').querySelector('[data-add-ac]').onclick = openAddAircraft;
+}
+function go(v){ S.view = v; S.q = ''; S.filter = 'all'; render(); window.scrollTo(0, 0); }
+
+function statusSelect(ac){
+  return `<select data-ac-status="${esc(ac.tail)}">${S.data.statuses.map(s =>
+    `<option ${s === ac.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>`;
+}
+function bindStatusSelects(root){
+  root.querySelectorAll('[data-ac-status]').forEach(sel => {
+    sel.onclick = e => e.stopPropagation();
+    sel.onchange = async () => {
+      const tail = sel.dataset.acStatus, ac = S.data.aircraft.find(a => a.tail === tail);
+      const old = ac.status; ac.status = sel.value;
+      try { await api('updateAircraft', tail, {status: sel.value}); toast(`${tail}: ${sel.value}`); }
+      catch (e) { ac.status = old; sel.value = old; toast(e.message, true); }
+    };
+  });
+}
+
+function renderOverview(){
+  const dec = S.data.items.filter(i => i.group !== CONS), sd = stats(dec), sc = stats(itemsOf(CONS));
+  // สรุปของที่ยังขาด รวมทุกลำ แยกตาม P/N
+  const short = {};
+  S.data.items.forEach(i => {
+    const w = waitOf(i); if (!w) return;
+    const k = i.pn + '|' + i.desc;
+    short[k] = short[k] || {pn:i.pn, desc:i.desc, total:0, by:{}};
+    short[k].total += w; short[k].by[i.group] = (short[k].by[i.group] || 0) + w;
+  });
+  const shortList = Object.values(short).sort((a, b) => a.pn.localeCompare(b.pn));
+
+  const card = (g, ac) => {
+    const s = stats(itemsOf(g));
+    return `<div class="panel card" data-go="${esc(g)}">
+      <div class="t"><span class="tail">${esc(groupName(g))}</span>${ac ? statusSelect(ac) : ''}</div>
+      <div class="bar"><i style="width:${s.pct}%"></i></div>
+      <div class="sub">ครบ <b>${s.done}</b>/${s.n} รายการ (${s.pct}%)</div>
+      <div class="sub">${s.waitLines ? `<span class="chip warn">ขาด ${s.waitLines} รายการ · ${s.waitQty} ชิ้น</span>` : '<span class="chip ok">ของครบแล้ว</span>'}
+        ${s.unk ? ` <span class="chip">ไม่ระบุจำนวน ${s.unk}</span>` : ''}</div>
+    </div>`;
+  };
+
+  $('#main').innerHTML = `
+    <h2>ภาพรวมงานทำสี</h2>
+    <div class="kpis">
+      <div class="panel kpi"><div class="v">${S.data.aircraft.length}</div><div class="l">อากาศยานในแผน</div></div>
+      <div class="panel kpi"><div class="v">${sd.pct}%</div><div class="l">Decal/Stencil ครบ (${sd.done}/${sd.n} รายการ)</div></div>
+      <div class="panel kpi"><div class="v">${sc.pct}%</div><div class="l">วัสดุสิ้นเปลืองครบ (${sc.done}/${sc.n} รายการ)</div></div>
+      <div class="panel kpi"><div class="v" style="color:${shortList.length ? 'var(--warn)' : 'var(--ok)'}">${shortList.length}</div><div class="l">P/N ที่ยังรอของ</div></div>
+    </div>
+    <h3>อากาศยาน</h3>
+    <div class="cards">${S.data.aircraft.map(a => card(a.tail, a)).join('')}</div>
+    <h3>วัสดุสิ้นเปลือง (ใช้ร่วมทุกลำ)</h3>
+    <div class="cards">${card(CONS)}</div>
+    <h3>สรุปของที่ยังรอ (รวมทุกลำ) — ใช้ตามของ/สั่งของ</h3>
+    <div class="panel tbl">${shortList.length ? `<table>
+      <thead><tr><th>P/N</th><th>รายการ</th><th style="text-align:center">ขาดรวม</th><th>แยกตามกลุ่ม</th></tr></thead>
+      <tbody>${shortList.map(r => `<tr>
+        <td class="mono">${esc(r.pn)}</td><td class="desc">${esc(r.desc)}</td>
+        <td class="num wait">${r.total}</td>
+        <td>${Object.entries(r.by).map(([g, n]) => `<span class="chip warn">${esc(groupName(g))}: ${n}</span>`).join(' ')}</td>
+      </tr>`).join('')}</tbody></table>` : '<div class="empty">ของครบทุกรายการแล้ว 🎉</div>'}
+    </div>
+    <p class="muted" style="font-size:13px;margin-top:16px">ข้อมูลเก็บใน <a href="${esc(S.data.sheetUrl)}" target="_blank" rel="noopener">Google Sheet</a> — แก้ในชีตได้โดยตรง แล้วกดรีเฟรชที่นี่</p>`;
+  $('#main').querySelectorAll('[data-go]').forEach(c => c.onclick = () => go(c.dataset.go));
+  bindStatusSelects($('#main'));
+}
+
+function renderGroup(g){
+  const ac = S.data.aircraft.find(a => a.tail === g);
+  $('#main').innerHTML = `
+    <div class="ghead">
+      <div><h2>${g === CONS ? 'วัสดุสิ้นเปลือง <span class="muted" style="font-size:15px;font-weight:400">ใช้ร่วมทุกลำ</span>' : 'อากาศยาน ' + esc(g) + ' <span class="muted" style="font-size:15px;font-weight:400">Decal / Stencil</span>'}</h2>
+        <div class="meta" id="gstats"></div></div>
+    </div>
+    ${ac ? `<div class="panel acbox">
+      <div><label style="margin-top:0">สถานะงานทำสี</label>${statusSelect(ac)}</div>
+      <div><label style="margin-top:0">บันทึกของลำนี้</label><textarea id="acNote" placeholder="เช่น เริ่มพ่นสี 5/12, รอ decal ชุดที่ 2 …">${esc(ac.note)}</textarea></div>
+    </div>` : ''}
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="ค้นหา P/N, ชื่อ, ตำแหน่ง…" value="${esc(S.q)}">
+      <div class="seg" id="seg">
+        <button data-f="all">ทั้งหมด</button><button data-f="wait">ยังขาด</button><button data-f="done">ครบแล้ว</button>
+      </div>
+      <div class="sp"></div>
+      <button class="btn primary" id="addBtn">＋ เพิ่มรายการ</button>
+    </div>
+    <div class="panel tbl"><table>
+      <thead><tr><th style="width:110px">สถานะ</th><th style="width:140px">P/N</th><th>รายการ</th><th>ตำแหน่ง / หมายเหตุ</th>
+        <th style="text-align:center;width:70px">ต้องใช้</th><th style="text-align:center;width:130px">มีแล้ว</th><th style="text-align:center;width:60px">ขาด</th><th style="width:130px"></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>`;
+  $('#q').oninput = e => { S.q = e.target.value; renderRows(g); };
+  $('#seg').querySelectorAll('button').forEach(b => b.onclick = () => { S.filter = b.dataset.f; renderRows(g); });
+  $('#addBtn').onclick = () => openItem(null, g);
+  if (ac){
+    bindStatusSelects($('#main'));
+    $('#acNote').onchange = async e => {
+      const v = e.target.value;
+      try { await api('updateAircraft', g, {note: v}); ac.note = v; toast('บันทึกแล้ว'); } catch (er) { toast(er.message, true); }
+    };
+  }
+  renderRows(g);
+}
+
+function renderRows(g){
+  const all = itemsOf(g), q = S.q.trim().toLowerCase();
+  const s = stats(all);
+  $('#gstats').innerHTML = `<span class="chip ok">ครบ ${s.done}/${s.n}</span>
+    ${s.waitLines ? `<span class="chip warn">ขาด ${s.waitLines} รายการ · ${s.waitQty} ชิ้น</span>` : ''}
+    ${s.unk ? `<span class="chip">ไม่ระบุจำนวน ${s.unk}</span>` : ''}`;
+  $('#seg').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.f === S.filter));
+  const list = all.filter(i => {
+    const w = waitOf(i);
+    if (S.filter === 'wait' && !(w > 0 || w == null)) return false;
+    if (S.filter === 'done' && w !== 0) return false;
+    return !q || [i.pn, i.desc, i.loc, i.note].join(' ').toLowerCase().includes(q);
+  });
+  $('#rows').innerHTML = list.length ? list.map(rowHtml).join('')
+    : `<tr><td colspan="8" class="empty">${all.length ? 'ไม่พบรายการตามเงื่อนไข' : 'ยังไม่มีรายการ กด “เพิ่มรายการ”'}</td></tr>`;
+  $('#rows').querySelectorAll('tr[data-id]').forEach(bindRow);
+  renderNav();
+}
+
+function rowHtml(i){
+  const st = statusOf(i), w = waitOf(i);
+  return `<tr data-id="${esc(i.id)}" class="${st.k === 'ok' ? 'done' : ''} ${S.pending[i.id] != null ? 'saving' : ''}">
+    <td class="c-st"><span class="chip ${st.k}">${st.t}</span></td>
+    <td class="c-pn mono">${esc(i.pn)}</td>
+    <td class="c-desc"><span class="desc">${esc(i.desc)}</span>${i.note ? `<br><span class="note">📝 ${esc(i.note)}</span>` : ''}</td>
+    <td class="c-loc">${esc(i.loc)}</td>
+    <td class="c-req num">${i.req == null ? '<span class="muted">?</span>' : i.req}</td>
+    <td class="c-have num" data-label="/ ${i.req == null ? '?' : i.req}${w ? ' · ขาด ' + w : ''}">
+      <span class="stepper"><button data-d="-1" aria-label="ลด">−</button><input type="number" min="0" inputmode="numeric" value="${i.have}"><button data-d="1" aria-label="เพิ่ม">+</button></span></td>
+    <td class="c-wait num ${w ? 'wait' : ''}">${w == null ? '–' : w}</td>
+    <td class="c-act"><div class="acts">
+      ${i.req != null && w > 0 ? `<button class="btn" data-full title="ตั้งว่าของมาครบ">✓ ครบ</button>` : ''}
+      <button class="btn ghost" data-edit title="แก้ไข">✎</button></div></td>
+  </tr>`;
+}
+
+function bindRow(tr){
+  const id = tr.dataset.id, inp = tr.querySelector('input');
+  tr.querySelectorAll('[data-d]').forEach(b => b.onclick = () => setHave(id, Math.max(0, (Number(inp.value) || 0) + Number(b.dataset.d))));
+  inp.onchange = () => setHave(id, Math.max(0, Math.floor(Number(inp.value) || 0)));
+  const full = tr.querySelector('[data-full]');
+  if (full) full.onclick = () => { const it = S.data.items.find(x => x.id === id); setHave(id, it.req); };
+  tr.querySelector('[data-edit]').onclick = () => openItem(S.data.items.find(x => x.id === id));
+}
+
+/* บันทึกจำนวน "มีแล้ว" แบบหน่วงเวลา (กด + หลายครั้งติดกันจะส่งครั้งเดียว) */
+function setHave(id, v){
+  const it = S.data.items.find(x => x.id === id); if (!it) return;
+  it.have = v; S.pending[id] = v;
+  renderRows(it.group);
+  clearTimeout(S.timers[id]);
+  S.timers[id] = setTimeout(async () => {
+    const sent = S.pending[id];
+    try {
+      const srv = await api('updateItem', id, {have: sent});
+      if (S.pending[id] === sent){ delete S.pending[id]; Object.assign(it, srv); }
+    } catch (e) {
+      delete S.pending[id]; toast('บันทึกไม่สำเร็จ: ' + e.message, true);
+      load().catch(()=>{});
+      return;
+    }
+    if (S.view === it.group && !S.pending[id]) renderRows(it.group);
+  }, 700);
+}
+
+/* ---------- modals ---------- */
+function closeModal(){ $('#modalRoot').innerHTML = ''; }
+function modal(html){
+  $('#modalRoot').innerHTML = `<div class="modal-bg"><div class="modal">${html}</div></div>`;
+  $('#modalRoot .modal-bg').onclick = e => { if (e.target.classList.contains('modal-bg')) closeModal(); };
+  const f = $('#modalRoot input, #modalRoot select'); if (f) f.focus();
+}
+
+function openItem(it, group){
+  const isNew = !it;
+  it = it || {group, pn:'', desc:'', loc:'', req:'', have:0, note:''};
+  modal(`<h3>${isNew ? 'เพิ่มรายการ' : 'แก้ไขรายการ'} · ${esc(groupName(it.group))}</h3>
+    <form id="itemForm">
+      ${isNew ? `<label>กลุ่ม</label><select name="group">${groups().map(g => `<option value="${esc(g)}" ${g === it.group ? 'selected' : ''}>${esc(groupName(g))}</option>`).join('')}</select>` : ''}
+      <label>P/N</label><input type="text" name="pn" value="${esc(it.pn)}" class="mono">
+      <label>รายการ / ข้อความ</label><input type="text" name="desc" value="${esc(it.desc)}" required>
+      <label>ตำแหน่ง / หมายเหตุ</label><input type="text" name="loc" value="${esc(it.loc)}">
+      <div class="row2">
+        <div><label>ต้องใช้ (เว้นว่าง = ไม่ระบุ)</label><input type="number" min="0" name="req" value="${it.req == null ? '' : it.req}"></div>
+        <div><label>มีแล้ว</label><input type="number" min="0" name="have" value="${it.have}"></div>
+      </div>
+      <label>บันทึกการติดตาม</label><input type="text" name="note" value="${esc(it.note)}" placeholder="เช่น เปิด PR แล้ว / คาดว่าของเข้า 15/12">
+      ${it.updated ? `<p class="muted" style="font-size:12px;margin:10px 0 0">แก้ไขล่าสุด ${esc(it.updated)} · ID ${esc(it.id)}</p>` : ''}
+      <div class="mfoot">
+        ${isNew ? '' : '<button type="button" class="btn danger" id="delBtn">ลบ</button>'}
+        <div class="sp"></div>
+        <button type="button" class="btn" id="cancelBtn">ยกเลิก</button>
+        <button class="btn primary" id="saveBtn">บันทึก</button>
+      </div>
+    </form>`);
+  $('#cancelBtn').onclick = closeModal;
+  $('#itemForm').onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    const b = $('#saveBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try {
+      if (isNew){
+        const srv = await api('addItem', fd);
+        S.data.items.push(srv); S.view = srv.group;
+      } else {
+        delete fd.group;
+        const srv = await api('updateItem', it.id, fd);
+        Object.assign(it, srv); delete S.pending[it.id];
+      }
+      closeModal(); render(); toast('บันทึกแล้ว');
+    } catch (er) { toast(er.message, true); b.disabled = false; b.textContent = 'บันทึก'; }
+  };
+  if (!isNew) $('#delBtn').onclick = async () => {
+    if (!confirm(`ลบ "${it.desc}" (${it.pn}) ออกจาก ${groupName(it.group)}?`)) return;
+    try {
+      await api('deleteItem', it.id);
+      S.data.items = S.data.items.filter(x => x.id !== it.id);
+      closeModal(); render(); toast('ลบแล้ว');
+    } catch (er) { toast(er.message, true); }
+  };
+}
+
+function openAddAircraft(){
+  modal(`<h3>เพิ่มอากาศยาน</h3>
+    <form id="acForm">
+      <label>หมายเลขอากาศยาน</label><input type="text" name="tail" placeholder="เช่น 70105" required maxlength="12">
+      <label>คัดลอกรายการ Decal จาก</label>
+      <select name="copy"><option value="">— ไม่คัดลอก (เริ่มว่าง) —</option>
+        ${S.data.aircraft.map(a => `<option>${esc(a.tail)}</option>`).join('')}</select>
+      <p class="muted" style="font-size:13px">จำนวน "มีแล้ว" จะเริ่มที่ 0 ส่วน Digit ที่ต่างกันแก้ทีหลังได้</p>
+      <div class="mfoot"><div class="sp"></div>
+        <button type="button" class="btn" id="cancelBtn">ยกเลิก</button>
+        <button class="btn primary" id="saveBtn">เพิ่ม</button></div>
+    </form>`);
+  $('#cancelBtn').onclick = closeModal;
+  $('#acForm').onsubmit = async e => {
+    e.preventDefault();
+    const fd = Object.fromEntries(new FormData(e.target));
+    const b = $('#saveBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try {
+      await api('addAircraft', fd.tail.trim(), fd.copy);
+      closeModal(); S.view = fd.tail.trim(); await load(); toast('เพิ่มอากาศยาน ' + fd.tail + ' แล้ว');
+    } catch (er) { toast(er.message, true); b.disabled = false; b.textContent = 'เพิ่ม'; }
+  };
+}
+
+/* ---------- log ---------- */
+async function renderLog(){
+  $('#main').innerHTML = '<h2>ประวัติการแก้ไข</h2><p class="muted">200 รายการล่าสุด (ดูทั้งหมดได้ในชีต Log)</p><div class="panel tbl" id="logBox"><div class="empty">กำลังโหลด…</div></div>';
+  try {
+    const rows = await api('getLog', 200);
+    if (S.view !== 'log') return;
+    $('#logBox').innerHTML = rows.length ? `<table><thead><tr><th style="width:140px">เวลา</th><th style="width:120px">การกระทำ</th><th style="width:110px">กลุ่ม</th><th>รายการ</th><th>รายละเอียด</th></tr></thead>
+      <tbody>${rows.map(r => `<tr><td class="mono">${esc(r.time)}</td><td>${esc(r.action)}</td><td>${esc(groupName(r.group))}</td><td>${esc(r.item)}</td><td class="muted">${esc(r.detail)}</td></tr>`).join('')}</tbody></table>`
+      : '<div class="empty">ยังไม่มีประวัติ</div>';
+  } catch (e) { $('#logBox').innerHTML = '<div class="empty">' + esc(e.message) + '</div>'; }
+}
+
+boot();
+</script>
+</body>
+</html>
